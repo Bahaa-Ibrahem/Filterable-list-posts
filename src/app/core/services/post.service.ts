@@ -16,7 +16,8 @@ export class PostService {
   }
 
   getPostDetails(id: string | null): Observable<IPost> {
-    return this.httpClient.get<IPost>(environment.baseUrl + 'posts/' + id);
+    const sanitizedId = id && /^\d+$/.test(id) ? id : '0';
+    return this.httpClient.get<IPost>(`${environment.baseUrl}posts/${encodeURIComponent(sanitizedId)}`);
   }
 
   getPostComments(): Observable<IComment[]> {
