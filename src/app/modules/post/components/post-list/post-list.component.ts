@@ -26,9 +26,10 @@ export class PostListComponent implements OnInit {
   }
 
   onSearch() {
+    const key = this.searchKey?.toLowerCase() ?? '';
     this.filteredList = this.postsList.filter((res: IPost) =>
-      res.body.toLowerCase().match(this.searchKey?.toLowerCase()) ||
-      res.title.toLowerCase().match(this.searchKey?.toLowerCase())
+      res.body.toLowerCase().includes(key) ||
+      res.title.toLowerCase().includes(key)
     )
   }
 }
