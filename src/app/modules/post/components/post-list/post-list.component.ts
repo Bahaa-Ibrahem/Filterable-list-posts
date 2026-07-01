@@ -12,23 +12,30 @@ export class PostListComponent implements OnInit {
 
   postsList: IPost[] = [];
   filteredList: IPost[] = [];
-  searchKey!: string
+  searchKey!: string;
+  errorMessage = '';
 
   ngOnInit(): void {
     this.getAllTasks();
   }
 
   getAllTasks() {
-    this.postService.getAllPosts().subscribe((res: IPost[]) => {
-      this.postsList = [...res];
-      this.filteredList = [...this.postsList];
-    })
+    this.errorMessage = '';
+    this.postService.getAllPosts().subscribe({
+      next: (res: IPost[]) => {
+        this.postsList = [...res];
+        this.filteredList = [...this.postsList];
+      },
+      error: () => {
+        this.errorMessage = 'Failed to load posts. Please try again later.';
+      }
+    });
   }
 
   onSearch() {
     this.filteredList = this.postsList.filter((res: IPost) =>
       res.body.toLowerCase().match(this.searchKey?.toLowerCase()) ||
       res.title.toLowerCase().match(this.searchKey?.toLowerCase())
-    )
+    );
   }
 }

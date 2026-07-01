@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { IComment, IPost } from '../models/post.model';
 
 @Injectable({
@@ -16,6 +16,9 @@ export class PostService {
   }
 
   getPostDetails(id: string | null): Observable<IPost> {
+    if (!id) {
+      return throwError(() => new Error('Post ID is required'));
+    }
     return this.httpClient.get<IPost>(environment.baseUrl + 'posts/' + id);
   }
 

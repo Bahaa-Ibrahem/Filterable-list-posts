@@ -17,9 +17,13 @@
   </div>
 </div>
 
-<ng-container *ngIf="filteredList.length; else noData">
-  <app-post-table [filteredList]="filteredList"></app-post-table>
+<error *ngIf="errorMessage" [msg]="errorMessage"></error>
+
+<ng-container *ngIf="!errorMessage">
+  <ng-container *ngIf="filteredList.length; else noData">
+    <app-post-table [filteredList]="filteredList"></app-post-table>
+  </ng-container>
+  <ng-template #noData>
+    <p class="text-center">There's no Data yet</p>
+  </ng-template>
 </ng-container>
-<ng-template #noData>
-  <p class="text-center">There's no Data yet</p>
-</ng-template>

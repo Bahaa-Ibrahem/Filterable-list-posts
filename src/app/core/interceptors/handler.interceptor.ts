@@ -21,22 +21,41 @@ export class TokenInterceptor implements HttpInterceptor {
       catchError((error: HttpErrorResponse) => {
 
         if (error instanceof HttpErrorResponse) {
-          if (error.status === 401) {
-            this.alert.error(error.error ? error.error.errorMessage ? error.error.errorMessage : '!Technical Error!' : '!Technical Error!');
-          } else if (error.status === 500 || error.status === 502 || error.status === 503) {
-            this.alert.error(error.error ? error.error.errorMessage ? error.error.errorMessage : '!Technical Error!' : '!Technical Error!');
-          } else if (error.status === 400) {
-            this.alert.error(error.error ? error.error.errorMessage ? error.error.errorMessage : '!BAD REQUEST!' : '!BAD REQUEST!');
-          } else if (error.status === 404) {
-            this.alert.error(error.error ? error.error.errorMessage ? error.error.errorMessage : '!METHOD NOT FOUND!' : '!METHOD NOT FOUND!');
-          } else {
-            this.alert.error(error.error ? error.error.errorMessage ? error.error.errorMessage : '!SYSTEM ERROR!' : '!SYSTEM ERROR!');
-          }
+          const message = this.extractErrorMessage(error);
+          this.alert.error(message);
         }
 
-        return throwError(error);
+        return throwError(() => error);
       }),
       finalize(() => this.loader.setLoading(false, request.url))
     );
+  }
+
+  private extractErrorMessage(error: HttpErrorResponse): string {
+    const serverMessage =
+      error.error && typeof error.error === 'object' && error.error.errorMessage
+        ? error.error.errorMessage
+        : null;
+
+    if (serverMessage) {
+      return serverMessage;
+    }
+
+    switch (error.status) {
+      case 0:
+        return '!NETWORK ERROR!';
+      case 400:
+        return '!BAD REQUEST!';
+      case 401:
+        return '!UNAUTHORIZED!';
+      case 404:
+        return '!NOT FOUND!';
+      case 500:
+      case 502:
+      case 503:
+        return '!SERVER ERROR!';
+      default:
+        return '!SYSTEM ERROR!';
+    }
   }
 }
