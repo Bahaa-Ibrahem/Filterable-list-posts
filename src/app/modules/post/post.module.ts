@@ -7,6 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { PostTableComponent } from './components/post-table/post-table.component';
 import { PostDetailsComponent } from './components/post-details/post-details.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { SharedModule } from 'src/app/shared/shared.module';
 
 
 @NgModule({
@@ -19,7 +20,8 @@ import { TranslateModule } from '@ngx-translate/core';
     CommonModule,
     PostRoutingModule,
     FormsModule,
-    TranslateModule
+    TranslateModule,
+    SharedModule
   ]
 })
 export class PostModule { }

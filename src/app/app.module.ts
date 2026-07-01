@@ -5,10 +5,9 @@ import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { LanguageComponent } from './layout/language/language.component';
-import { LoaderComponent } from './shared/loader/loader.component';
 import { INTERCEPTORS_PROVIDERS } from './core/interceptors';
 import { FormsModule } from '@angular/forms';
-import { ErrorComponent } from './shared/error/error.component';
+import { SharedModule } from './shared/shared.module';
 
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -19,15 +18,14 @@ export function HttpLoaderFactory(http: HttpClient) {
 @NgModule({
   declarations: [
     AppComponent,
-    LanguageComponent,
-    LoaderComponent,
-    ErrorComponent
+    LanguageComponent
   ],
   imports: [
     BrowserModule,
     HttpClientModule,
     FormsModule,
     AppRoutingModule,
+    SharedModule,
     TranslateModule.forRoot({
       loader: {
         provide: TranslateLoader,
