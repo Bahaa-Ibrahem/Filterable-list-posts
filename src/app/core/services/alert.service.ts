@@ -1,41 +1,34 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { from } from 'rxjs';
-import Swal from 'sweetalert2';
-import { ToastrService } from 'ngx-toastr';
+import Swal, { SweetAlertIcon } from 'sweetalert2';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AlertService {
   private readonly translate = inject(TranslateService);
-  // private toastr = inject(ToastrService);
 
-  alert(message: string) {
+  private showAlert(icon: SweetAlertIcon, message: string, title?: string, timer = 2000) {
     Swal.fire({
-      icon: 'success',
+      icon,
       text: this.translate.instant(message),
       confirmButtonText: this.translate.instant('close'),
-      timer: 2000,
+      ...(title && { title: this.translate.instant(title) }),
+      ...(timer && { timer }),
     });
+  }
+
+  alert(message: string) {
+    this.showAlert('success', message);
   }
 
   info(message: string) {
-    Swal.fire({
-      icon: 'info',
-      text: this.translate.instant(message),
-      confirmButtonText: this.translate.instant('close'),
-      timer: 2000,
-    });
+    this.showAlert('info', message);
   }
 
   warning(message: string) {
-    Swal.fire({
-      icon: 'warning',
-      text: this.translate.instant(message),
-      confirmButtonText: this.translate.instant('close'),
-      timer: 2000,
-    });
+    this.showAlert('warning', message);
   }
 
   confirm(message: string, title = this.translate.instant('message.confirm')) {
@@ -55,11 +48,6 @@ export class AlertService {
   }
 
   error(message: string, title = this.translate.instant('message.error')) {
-    Swal.fire({
-      icon: 'error',
-      title: this.translate.instant(title),
-      text: this.translate.instant(message),
-      confirmButtonText: this.translate.instant('close'),
-    });
+    this.showAlert('error', message, title, 0);
   }
 }

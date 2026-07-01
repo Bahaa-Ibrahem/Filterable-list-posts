@@ -5,36 +5,34 @@ import { catchError, finalize } from 'rxjs/operators';
 import { LoaderService } from '../services/loader.service';
 import { AlertService } from '../services/alert.service';
 
+const STATUS_MESSAGES: Record<number, string> = {
+  400: '!BAD REQUEST!',
+  401: '!Technical Error!',
+  404: '!METHOD NOT FOUND!',
+  500: '!Technical Error!',
+  502: '!Technical Error!',
+  503: '!Technical Error!',
+};
+
+const DEFAULT_ERROR_MESSAGE = '!SYSTEM ERROR!';
+
 @Injectable({
   providedIn: 'root',
 })
-
 export class TokenInterceptor implements HttpInterceptor {
   private readonly loader = inject(LoaderService);
-  public readonly alert = inject(AlertService);
-
-  constructor() { }
+  private readonly alert = inject(AlertService);
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     this.loader.setLoading(true, request.url);
     return next.handle(request).pipe(
       catchError((error: HttpErrorResponse) => {
-
         if (error instanceof HttpErrorResponse) {
-          if (error.status === 401) {
-            this.alert.error(error.error ? error.error.errorMessage ? error.error.errorMessage : '!Technical Error!' : '!Technical Error!');
-          } else if (error.status === 500 || error.status === 502 || error.status === 503) {
-            this.alert.error(error.error ? error.error.errorMessage ? error.error.errorMessage : '!Technical Error!' : '!Technical Error!');
-          } else if (error.status === 400) {
-            this.alert.error(error.error ? error.error.errorMessage ? error.error.errorMessage : '!BAD REQUEST!' : '!BAD REQUEST!');
-          } else if (error.status === 404) {
-            this.alert.error(error.error ? error.error.errorMessage ? error.error.errorMessage : '!METHOD NOT FOUND!' : '!METHOD NOT FOUND!');
-          } else {
-            this.alert.error(error.error ? error.error.errorMessage ? error.error.errorMessage : '!SYSTEM ERROR!' : '!SYSTEM ERROR!');
-          }
+          const fallback = STATUS_MESSAGES[error.status] ?? DEFAULT_ERROR_MESSAGE;
+          const message = error.error?.errorMessage ?? fallback;
+          this.alert.error(message);
         }
-
-        return throwError(error);
+        return throwError(() => error);
       }),
       finalize(() => this.loader.setLoading(false, request.url))
     );

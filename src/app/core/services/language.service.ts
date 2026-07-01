@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Keys } from '../constances/keys.const';
 import { TranslateService } from '@ngx-translate/core';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -8,10 +9,8 @@ import { TranslateService } from '@ngx-translate/core';
 export class LanguageService {
   private translate = inject(TranslateService);
 
-  constructor() { }
-
-  getCurrentLang() {
-    return localStorage.getItem(Keys.LANGUAGE);
+  getCurrentLang(): string {
+    return localStorage.getItem(Keys.LANGUAGE) ?? environment.defaultLanguage;
   }
 
   changeLanguage(lang: string) {

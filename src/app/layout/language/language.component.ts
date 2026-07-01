@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { Keys } from 'src/app/core/constances/keys.const';
 import { LanguageService } from 'src/app/core/services/language.service';
-import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'language',
@@ -10,15 +9,14 @@ import { environment } from 'src/environments/environment';
 })
 export class LanguageComponent {
   Keys = Keys;
-  currentLang!: string
+  currentLang: string;
 
   constructor(private langService: LanguageService) {
-    this.currentLang = langService.getCurrentLang() ?? environment.defaultLanguage
+    this.currentLang = langService.getCurrentLang();
   }
 
   changeLanguage() {
-    this.currentLang == Keys.ENGLIASH ? this.currentLang = Keys.ARABIC : this.currentLang = Keys.ENGLIASH
-    this.langService.changeLanguage(this.currentLang)
+    this.currentLang = this.currentLang === Keys.ENGLIASH ? Keys.ARABIC : Keys.ENGLIASH;
+    this.langService.changeLanguage(this.currentLang);
   }
-
 }
